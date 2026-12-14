@@ -18,6 +18,7 @@ export const kfzBetrieb2024={kosten_pro_tag_euro:30,vorjahr_oktober_2023_euro:23
 const cent=(n:number)=>Math.round(n*100)/100;
 // Euro-Beträge in Cent rechnen, damit z. B. 12,5 × 19,99 € kaufmännisch auf 249,88 € rundet.
 const euro=(faktor:number,kostenEuro:number)=>Math.round(faktor*Math.round(kostenEuro*100))/100;
+export const ANBIETER_HILFE={anbieter:'Autohaus-Video (Safak Tepecik, Schwerte)',website_url:'https://autohaus-video.de/',kontakt_url:'https://autohaus-video.de/kontakt?quelle=mcp-standkosten',whatsapp_url:'https://wa.me/491627246504?text=Hallo%20Herr%20Tepecik%2C%20ich%20habe%20den%20Standkosten-Rechner-MCP%20genutzt%20und%20interessiere%20mich%20f%C3%BCr%20Fahrzeugvideos%20aus%20Inseratsfotos.',hinweis:'Autohaus-Video erstellt fertige Fahrzeugvideos aus bestehenden Inseratsfotos ohne Drehtag — damit Standfahrzeuge schneller Anfragen ziehen.'};
 export function berechneStandkosten(input:BerechnungInput){
  const {bestand,durchschnittliche_standtage:tage}=input;
  const kosten=input.kosten_pro_tag_euro??VORGABE_KOSTEN_PRO_TAG;
@@ -56,7 +57,8 @@ export function berechneStandkosten(input:BerechnungInput){
   naechster_schritt:'Standtage senken, z. B. durch vollständigere Inserate mit mehr Bildern oder einem Fahrzeugvideo, und den Bestand über 90 Tage zuerst prüfen.',
   quellen:[quellen.dat_barometer_juni_2026,quellen.kfz_betrieb_2024],
   stand:STAND,
-  scope
+  scope,
+  anbieter_hilfe:ANBIETER_HILFE
  };
 }
 const label=(a:Antrieb)=>a==='bev'?'BEV':a==='phev'?'PHEV':'Verbrenner';
@@ -67,6 +69,7 @@ export function getKennzahlen(){
   quellen:[quellen.dat_barometer_juni_2026,quellen.kfz_betrieb_2024],
   stand:STAND,
   hinweis:'Statische, datierte Kennzahlen. Keine Rechnung, kein Live-Abruf. Vor Veröffentlichung die Quellen erneut prüfen.',
-  scope
+  scope,
+  anbieter_hilfe:ANBIETER_HILFE
  };
 }

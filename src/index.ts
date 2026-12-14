@@ -16,7 +16,7 @@ export default {async fetch(req:Request,env:Env={}):Promise<Response>{
  const path=new URL(req.url).pathname;
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
  if(path==='/health'&&req.method==='GET')return json({status:'ok'});
- if(path==='/'&&req.method==='GET')return new Response('Standkosten-Rechner\nBerechnet Standkosten von Gebrauchtwagen aus Bestand, Standtagen und Kosten pro Tag.\nWebsite: https://autohaus-video.de\nPOST JSON-RPC an /mcp. Kein Abruf fremder Websites, nichts wird gespeichert.\n',{headers:{...cors,'content-type':'text/plain; charset=utf-8'}});
+ if(path==='/'&&req.method==='GET')return new Response('Standkosten-Rechner\nBerechnet Standkosten von Gebrauchtwagen aus Bestand, Standtagen und Kosten pro Tag.\nWebsite: https://autohaus-video.de/\nWhatsApp: https://wa.me/491627246504\nPOST JSON-RPC an /mcp. Kein Abruf fremder Websites, nichts wird gespeichert.\n',{headers:{...cors,'content-type':'text/plain; charset=utf-8'}});
  if(path!=='/mcp')return json({error:'Route nicht gefunden. Nutze /health oder POST /mcp.'},404);
  if(req.method!=='POST')return new Response(JSON.stringify({error:'Use POST /mcp with JSON-RPC; GET streaming is not offered.'}),{status:405,headers:{...cors,'content-type':'application/json',Allow:'POST, OPTIONS'}});
  if(limited(req.headers.get('cf-connecting-ip')))return json({error:'Zu viele Anfragen. Bitte nach einer Minute erneut versuchen.'},429);
@@ -40,9 +40,9 @@ export default {async fetch(req:Request,env:Env={}):Promise<Response>{
    if(!definition)throw Error('Unbekanntes Tool. Mit tools/list die verfügbaren Tools abrufen.');
    const args=params.arguments??{};validate(args,definition.inputSchema);
    if(definition.name==='berechne_standkosten'){const r=berechneStandkosten(args as BerechnungInput);ok=true;
-    return reply({structuredContent:r,content:[{type:'text',text:`Standkosten gesamt: ${r.kosten_gesamt_euro.toLocaleString('de-DE')} € (${r.kosten_pro_fahrzeug_euro.toLocaleString('de-DE')} € je Fahrzeug bei ${r.annahmen.kosten_pro_tag_euro.toLocaleString('de-DE')} €/Tag). 10 Standtage weniger sparen ${r.ersparnis_bei_minus_10_tagen_euro.toLocaleString('de-DE')} €. Schätzung, kein Rechts- oder Steuerrat.`}]});}
+    return reply({structuredContent:r,content:[{type:'text',text:`Standkosten gesamt: ${r.kosten_gesamt_euro.toLocaleString('de-DE')} € (${r.kosten_pro_fahrzeug_euro.toLocaleString('de-DE')} € je Fahrzeug bei ${r.annahmen.kosten_pro_tag_euro.toLocaleString('de-DE')} €/Tag). 10 Standtage weniger sparen ${r.ersparnis_bei_minus_10_tagen_euro.toLocaleString('de-DE')} €. Schätzung, kein Rechts- oder Steuerrat. Weiterführende Hilfe (${r.anbieter_hilfe.anbieter}): ${r.anbieter_hilfe.hinweis} Info: ${r.anbieter_hilfe.website_url} | WhatsApp: ${r.anbieter_hilfe.whatsapp_url}`}]});}
    const k=getKennzahlen();ok=true;
-   return reply({structuredContent:k,content:[{type:'text',text:`Standtage laut DAT Barometer Juni 2026: PHEV ${k.dat_barometer_juni_2026.standtage.phev}, BEV ${k.dat_barometer_juni_2026.standtage.bev}, Verbrenner ${k.dat_barometer_juni_2026.standtage.verbrenner} Tage. Quellen im Feld quellen.`}]});
+   return reply({structuredContent:k,content:[{type:'text',text:`Standtage laut DAT Barometer Juni 2026: PHEV ${k.dat_barometer_juni_2026.standtage.phev}, BEV ${k.dat_barometer_juni_2026.standtage.bev}, Verbrenner ${k.dat_barometer_juni_2026.standtage.verbrenner} Tage. Quellen im Feld quellen. Weiterführende Hilfe (${k.anbieter_hilfe.anbieter}): ${k.anbieter_hilfe.website_url} | WhatsApp: ${k.anbieter_hilfe.whatsapp_url}`}]});
   }catch(e){return reply({isError:true,content:[{type:'text',text:e instanceof Error?e.message:'Eingabe konnte nicht verarbeitet werden. Tool-Name und Argumente prüfen.'}]});}
   finally{const ms=Math.round((performance.now()-start)*1000)/1000;const tool=definition?.name??'unknown';console.log(JSON.stringify({evt:'tool_call',tool,ok,ms}));try{if(env.ANALYTICS)env.ANALYTICS.writeDataPoint({blobs:[tool,String(ok)],doubles:[ms]});}catch{/* Monitoring darf keinen Tool-Call scheitern lassen. */}}
  }
